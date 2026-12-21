@@ -49,13 +49,15 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
   );
   const inputCtlr = useInput();
   const editingMessageRef = useRef<WithId<Message> | null>(null);
+  const forkingMessageRef = useRef<WithId<Message> | null>(null);
 
   const [ctxCheck, setCtxCheck] = useState(true);
   const lastCtxCheck = copyLastContext();
 
   useEffect(() => {
-    if (editingMessageRef.current) {
+    if (editingMessageRef.current || forkingMessageRef.current) {
       editingMessageRef.current = null;
+      forkingMessageRef.current = null;
       inputCtlr.setValue('');
     }
   }, [selectedConversation, selectedGpt]);
@@ -75,16 +77,19 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
         editingMessageRef.current = null;
       }
 
-      const { isNewChat } = validateMessages();
+      const forkingMsg = forkingMessageRef.current;
+      // Un fork siempre crea conversación nueva aunque arrastre historial
+      const { isNewChat } = forkingMsg ? { isNewChat: true } : validateMessages();
       const questionDate = preAskCleanAndDate();
       const controller = new AbortController();
       const { signal } = controller;
       setCompletionCtrl(controller);
 
-      const currentMessages = useAppLogicStore.getState().allMessages;
-      const context = (currentMessages ?? [])
-        .filter((e) => e.context)
-        .filter((e) => !editingMsg || e.timestamp < editingMsg.timestamp);
+      const cutoffMsg = editingMsg ?? forkingMsg;
+      const previousMessages = (useAppLogicStore.getState().allMessages ?? []).filter(
+        (e) => !cutoffMsg || e.timestamp < cutoffMsg.timestamp,
+      );
+      const context = previousMessages.filter((e) => e.context);
 
       const { openAiEffort, geminiEffort } = usePreferencesStore.getState();
       const stream = streamCompletion({
@@ -117,7 +122,7 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
 
       // Si llegamos aquí ya terminó y respondió
       setCompletionCtrl(undefined);
-      const { id, gpt_base } = await getConversationInfo(isNewChat);
+      const { id, gpt_base } = await getConversationInfo(isNewChat, forkingMsg);
 
       const answerDate = new Date().toISOString();
 
@@ -143,7 +148,15 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
         timestamp: answerDate,
       };
 
-      await addContext([question, answer]);
+      // El fork copia a la conversación nueva todo lo anterior al mensaje forkeado
+      const forkedHistory: Message[] = forkingMsg
+        ? previousMessages
+            .filter((e) => !e.original_context)
+            .map(({ id: _oldId, ...msg }) => ({ ...msg, conversation: id }))
+        : [];
+
+      await addContext([...forkedHistory, question, answer]);
+      forkingMessageRef.current = null;
 
       postSuccessQuestion(isNewChat, id);
 
@@ -165,12 +178,24 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
   }
 
   function onEditQuestion(message: WithId<Message>) {
+    forkingMessageRef.current = null;
     editingMessageRef.current = message;
     inputCtlr.setValue(message.content);
   }
 
   function cancelEdit() {
     editingMessageRef.current = null;
+    inputCtlr.setValue('');
+  }
+
+  function onForkQuestion(message: WithId<Message>) {
+    editingMessageRef.current = null;
+    forkingMessageRef.current = message;
+    inputCtlr.setValue(message.content);
+  }
+
+  function cancelFork() {
+    forkingMessageRef.current = null;
     inputCtlr.setValue('');
   }
   // -----------------------UTILS
@@ -209,11 +234,12 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
     return questionDate;
   }
 
-  async function getConversationInfo(isNewChat: boolean) {
+  async function getConversationInfo(isNewChat: boolean, forkingMsg?: WithId<Message> | null) {
     if (isNewChat) {
+      const sourceName = Conversations.find((e) => e.id === selectedConversation)?.name;
       const newConversation = await createUserChat({
-        name: inputCtlr.value!,
-        gpt_base: selectedGpt!,
+        name: forkingMsg ? `Fork · ${sourceName ?? inputCtlr.value}` : inputCtlr.value!,
+        gpt_base: forkingMsg?.gpt ?? selectedGpt!,
       });
       if (!newConversation) throw new Error('Create a conversation was not possible');
       return newConversation;
@@ -282,6 +308,9 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
     onEditQuestion,
     cancelEdit,
     editingMessageRef,
+    forkingMessageRef,
+    onForkQuestion,
+    cancelFork,
     inputCtlr,
     aiAnswer,
     ctxCtlr: {

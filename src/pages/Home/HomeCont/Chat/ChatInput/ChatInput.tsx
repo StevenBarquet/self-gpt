@@ -48,6 +48,8 @@ interface Props extends ReturnType<typeof useInput> {
   ondAsk: () => void;
   cancelEdit: () => void;
   editingMessageRef: RefObject<WithId<Message> | null>;
+  forkingMessageRef: RefObject<WithId<Message> | null>;
+  cancelFork: () => void;
   ctxCtlr: {
     value: boolean;
     lastCtxCheck: boolean | undefined;
@@ -64,6 +66,8 @@ export function ChatInput({
   ondAsk,
   cancelEdit,
   editingMessageRef,
+  forkingMessageRef,
+  cancelFork,
   ctxCtlr,
 }: Props): ReactElement {
   // -----------------------CONSTS, HOOKS, STATES
@@ -75,6 +79,7 @@ export function ChatInput({
   const supportsEffort = modelSupportsEffort(selectedModel);
   const fullIsLoading = chatLoading || sdkLoading;
   const isEditing = !!editingMessageRef.current;
+  const isForking = !!forkingMessageRef.current;
   const canSend = !!value?.length;
   const panelWidth = menuCollapsed ? (isMobile ? 20 : 80) : isMobile ? 0 : 470;
 
@@ -97,6 +102,16 @@ export function ChatInput({
             <Icon icon="mdi:pencil" />
             <span>Editing message</span>
             <Button type="text" size="small" onClick={cancelEdit} aria-label="Cancel edit">
+              <Icon icon="mdi:close" />
+            </Button>
+          </div>
+        )}
+
+        {isForking && (
+          <div className="editingIndicator">
+            <Icon icon="mdi:source-fork" />
+            <span>Forking into a new conversation</span>
+            <Button type="text" size="small" onClick={cancelFork} aria-label="Cancel fork">
               <Icon icon="mdi:close" />
             </Button>
           </div>

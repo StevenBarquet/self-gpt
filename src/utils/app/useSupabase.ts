@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useState } from "react";
 import type { Conversation } from "src/database/Conversations/definitions";
 import type { GPT } from "src/database/GPTs/definitions";
@@ -8,13 +8,28 @@ import { useKeysStore } from "src/store/keys";
 import { swalApiError } from "../functions/alertUtils";
 import type { WithId } from "../functions/typesUtils";
 
+let sharedClient:
+	| { url: string; key: string; client: SupabaseClient }
+	| undefined;
+
+/**
+ * Cliente único para toda la app. Cada createClient() deja vivos un setInterval, un BroadcastChannel
+ * y un listener de window que nunca se liberan, así que no debe llamarse en cada render.
+ */
+function getSupabaseClient(url: string, key: string): SupabaseClient {
+	if (sharedClient?.url !== url || sharedClient.key !== key) {
+		sharedClient = { url, key, client: createClient(url, key) };
+	}
+	return sharedClient.client;
+}
+
 /**
  * Operaciones con supabase :D
  */
 export function useSupabase() {
 	// -----------------------CONSTS, HOOKS, STATES
 	const { SUPABASE_KEY, SUPABASE_URL } = useKeysStore();
-	const supabase = createClient(SUPABASE_URL!, SUPABASE_KEY!);
+	const supabase = getSupabaseClient(SUPABASE_URL!, SUPABASE_KEY!);
 	const [isLoading, setIsLoading] = useState(false);
 	const { update } = useAppLogicStore();
 	// -----------------------MAIN METHODS

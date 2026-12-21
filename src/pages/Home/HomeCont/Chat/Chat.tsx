@@ -16,8 +16,21 @@ export function Chat() {
   // -----------------------CONSTS, HOOKS, STATES
   const { chatCtlr, aiCtlr } = useContext(AiContext);
   const { isLoading, reloadChatMsgs, messages } = chatCtlr;
-  const { inputCtlr, ondAsk, sdkLoading, chatLoading, stopGeneration, aiAnswer, ctxCtlr, onEditQuestion, cancelEdit, editingMessageRef } =
-    aiCtlr;
+  const {
+    inputCtlr,
+    ondAsk,
+    sdkLoading,
+    chatLoading,
+    stopGeneration,
+    aiAnswer,
+    ctxCtlr,
+    onEditQuestion,
+    cancelEdit,
+    editingMessageRef,
+    forkingMessageRef,
+    onForkQuestion,
+    cancelFork,
+  } = aiCtlr;
 
   const { GPTs, selectedGpt, mainScreen } = useAppLogicStore();
   const currentGpt = mainScreen === 'gptConversation' ? GPTs.find((g) => g.id === selectedGpt) : undefined;
@@ -40,7 +53,13 @@ export function Chat() {
                 e.role === 'assistant' ? (
                   <Answer reloadChatMsgs={reloadChatMsgs} message={e} key={`$answer-${i}`} />
                 ) : (
-                  <Question reloadChatMsgs={reloadChatMsgs} key={`$Question-${i}`} message={e} onEdit={onEditQuestion} />
+                  <Question
+                    reloadChatMsgs={reloadChatMsgs}
+                    key={`$Question-${i}`}
+                    message={e}
+                    onEdit={onEditQuestion}
+                    onFork={onForkQuestion}
+                  />
                 ),
               )}
               <Answer reloadChatMsgs={reloadChatMsgs} aiAnswer={aiAnswer} key='answer-ai' />
@@ -57,6 +76,8 @@ export function Chat() {
         ondAsk={ondAsk}
         cancelEdit={cancelEdit}
         editingMessageRef={editingMessageRef}
+        forkingMessageRef={forkingMessageRef}
+        cancelFork={cancelFork}
       />
     </div>
   );
