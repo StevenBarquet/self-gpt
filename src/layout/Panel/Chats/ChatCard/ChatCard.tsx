@@ -13,6 +13,8 @@ import style from "./ChatCard.module.scss";
 interface Props extends WithId<Conversation> {
 	onClickConversation: (id: string) => void;
 	onDelete: (id: string) => void;
+	onRename: (id: string) => void;
+	onTogglePin: (id: string) => void;
 	isActive: boolean;
 	onGetGpt: (id: string) => WithId<GPT> | undefined;
 	isCheckSelected: boolean;
@@ -31,6 +33,9 @@ export function ChatCard({
 	onGetGpt,
 	gpt_base,
 	onDelete,
+	onRename,
+	onTogglePin,
+	pinned: isPinned,
 	isCheckSelected,
 	toggleSelectOne,
 }: Props) {
@@ -69,14 +74,25 @@ export function ChatCard({
 				</Button>
 			</Tooltip>
 			<div className="options">
-				<Button onClick={() => onDelete(id)} danger type="text">
-					<Icon icon="bi:trash-fill" />
+				<Button
+					onClick={() => onTogglePin(id)}
+					type="text"
+					className={isPinned ? "pinned" : ""}
+					aria-label={isPinned ? "Unpin conversation" : "Pin conversation"}
+				>
+					<Icon icon={isPinned ? "mdi:pin" : "mdi:pin-outline"} />
+				</Button>
+				<Button onClick={() => onRename(id)} type="text" aria-label="Rename conversation">
+					<Icon icon="mdi:pencil" />
 				</Button>
 				<Tooltip title={name} open={visible}>
-					<Button onClick={showTooltip} type="text">
+					<Button onClick={showTooltip} type="text" aria-label="Show full name">
 						<Icon icon="memory:tooltip-above-help" />
 					</Button>
 				</Tooltip>
+				<Button onClick={() => onDelete(id)} danger type="text" aria-label="Delete conversation">
+					<Icon icon="bi:trash-fill" />
+				</Button>
 			</div>
 		</div>
 	);

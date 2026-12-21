@@ -1,0 +1,25 @@
+@import '/src/styles/variables';
+@import '/src/styles/utils';
+
+.BlockingProvider {
+  position: fixed;
+  inset: 0;
+  // Encima de los modales de antd (1000) pero debajo de SweetAlert (1060): si la operación falla,
+  // swalApiError debe quedar visible o la app se traba esperando que se cierre
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
+  color: white; // El ícono del Spinner usa currentColor
+  cursor: progress;
+
+  p {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+}

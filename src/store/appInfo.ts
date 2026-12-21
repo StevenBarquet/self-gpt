@@ -7,12 +7,14 @@ interface State {
 	width?: number;
 	menuCollapsed: boolean;
 	clientLoaded: boolean;
+	blockingMsg: string | null; // Con valor: overlay que bloquea toda la app mostrando el mensaje
 }
 
 const initialState: State = {
 	isMobile: false,
 	clientLoaded: false,
 	menuCollapsed: true,
+	blockingMsg: null,
 };
 
 export interface AppInfoStore extends State {

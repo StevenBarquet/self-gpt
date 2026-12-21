@@ -27,6 +27,27 @@ export async function swalApiError(message?: string) {
 		icon: "warning",
 	});
 }
+/** Pide un texto al usuario; devuelve undefined si cancela o lo deja vacío */
+export async function swalPromptText({
+	title,
+	initialValue = "",
+	confirmText = "Save",
+}: {
+	title: string;
+	initialValue?: string;
+	confirmText?: string;
+}) {
+	const { isConfirmed, value } = await appSwal.fire<string>({
+		title,
+		input: "text",
+		inputValue: initialValue,
+		showCancelButton: true,
+		confirmButtonText: confirmText,
+		inputValidator: (v) => (v.trim() ? null : "Name can't be empty"),
+	});
+	return isConfirmed ? value?.trim() : undefined;
+}
+
 export async function swalApiConfirm({
 	callback,
 	confirmMsg,

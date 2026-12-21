@@ -2,27 +2,39 @@
 @import "/src/styles/animations";
 @import "/src/styles/utils";
 
+$unpinColor: #f5a142;
+
 .ChatCard {
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: space-evenly;
-  width: 470px;
+  gap: 6px;
+  // Ancho fluido: con un ancho fijo la barra de scroll del panel tapa la columna de acciones
+  width: 100%;
+  max-width: 470px;
+  padding-right: 6px;
+  box-sizing: border-box;
   @include onlyIn(mob) {
-    width: 85vw;
+    max-width: 85vw;
   }
 
+  // 2x2 para que las 4 acciones quepan en la altura de la card
   .options {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 15%;
-    @include onlyIn(mob) {
-      width: 11vw;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 32px);
+    button {
+      width: 32px;
+      padding: 0;
     }
     svg {
-      font-size: 22px;
+      font-size: 18px;
     }
+  }
+
+  // En el svg y no en el botón: el hover de antd pisa el color del botón
+  .options .pinned svg {
+    color: $unpinColor;
   }
 
   .chatBtn {
@@ -38,12 +50,10 @@
       Segoe UI Emoji,
       Segoe UI Symbol;
     box-shadow: 1px 2px 1px $primaryColor9;
-    width: 82%;
-    @include onlyIn(mob) {
-      width: 63vw;
-    }
+    flex: 1;
+    min-width: 0;
     height: 76px;
-    margin: 5px auto;
+    margin: 5px 0;
     display: flex;
     flex-direction: row;
     align-items: center;

@@ -16,6 +16,45 @@
     Segoe UI Symbol;
   padding-bottom: 45px;
 
+  // -----------------------Fijadas
+  .pinned {
+    border-bottom: 1px solid $primaryColor;
+    padding-bottom: 6px;
+  }
+
+  .pinned header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $primaryColor5;
+  }
+
+  // Tope de altura: si hay muchas fijadas se scrollean aquí sin empujar el historial
+  .pinnedList {
+    max-height: 35vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  // -----------------------Búsqueda
+  .search {
+    padding: 10px 12px 6px;
+  }
+
+  .search .ant-input-affix-wrapper {
+    border-radius: 10px;
+  }
+
+  .search svg {
+    font-size: 18px;
+    opacity: 0.7;
+  }
+
   .ChatFooter {
     position: fixed; /* Establecemos el footer como fijo */
     bottom: 0; /* Fijo en la parte inferior */

@@ -5,6 +5,7 @@ import { AiProvider } from './AiProvider/AiProvider';
 import { RoutingRules } from './RoutingRules/RoutingRules';
 import { useScreenBreakpoints } from './useScreenBreakpoints';
 import { AntdProvDark } from './AntdProvDark/AntdProv';
+import { BlockingProvider } from './BlockingProvider/BlockingProvider';
 
 interface Props {
   children: ReactNode;
@@ -24,7 +25,9 @@ export function Providers({ children }: Props) {
     <BrowserRouter>
       <AntdProvDark>
         <AiProvider>
-          <RoutingRules>{children}</RoutingRules>
+          <BlockingProvider>
+            <RoutingRules>{children}</RoutingRules>
+          </BlockingProvider>
         </AiProvider>
       </AntdProvDark>
     </BrowserRouter>

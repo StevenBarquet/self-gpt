@@ -151,6 +151,26 @@ export function useSupabase() {
 		}
 	}
 
+	async function updateConversation(id: string, data: Partial<Conversation>) {
+		try {
+			setIsLoading(true);
+
+			const { error } = await supabase
+				.from("conversations")
+				.update(data)
+				.eq("id", id);
+
+			if (error) throw error;
+
+			await populateConversations();
+		} catch (error: any) {
+			console.log(error);
+			await swalApiError(error?.message || "Error al conectarse con SUPABASE");
+		} finally {
+			setIsLoading(false);
+		}
+	}
+
 	async function createGpt(gpt: GPT) {
 		try {
 			setIsLoading(true);
@@ -512,6 +532,7 @@ export function useSupabase() {
 		populateConversations,
 		getChat,
 		createUserChat,
+		updateConversation,
 		addContext,
 		deleteConversation,
 		toggleContext,

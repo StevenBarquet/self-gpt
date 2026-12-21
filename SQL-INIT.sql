@@ -47,7 +47,7 @@ VALUES
 ----------------2nd Query: conversations ---------------
 CREATE TABLE conversations (
   id UUID DEFAULT uuid_generate_v4 () PRIMARY KEY,
-  pinned_order INTEGER,
+  pinned BOOLEAN NOT NULL DEFAULT FALSE,
   gpt_only BOOLEAN DEFAULT FALSE,
   name TEXT,
   gpt_base UUID NOT NULL REFERENCES gpts (id) ON DELETE CASCADE,
@@ -108,6 +108,10 @@ CREATE TABLE messages (
   gpt UUID NOT NULL REFERENCES gpts (id) ON DELETE CASCADE,
   conversation UUID NOT NULL REFERENCES conversations (id) ON DELETE CASCADE
 );
+
+-- Postgres no indexa las foreign keys: cada chat se carga por conversación ordenado por fecha
+CREATE INDEX IF NOT EXISTS messages_conversation_ts_idx ON messages (conversation, timestamp);
+CREATE INDEX IF NOT EXISTS messages_gpt_ctx_idx ON messages (gpt) WHERE original_context = true;
 
 alter table
   messages enable row level security;

@@ -3,7 +3,7 @@ import { useAppInfoStore } from "src/store/appInfo";
 import { useAppLogicStore } from "src/store/appLogic";
 import { usePreferencesStore } from "src/store/preferences";
 import { useSupabase } from "src/utils/app/useSupabase";
-import { swalApiConfirm } from "src/utils/functions/alertUtils";
+import { swalApiConfirm, swalPromptText } from "src/utils/functions/alertUtils";
 
 export function usePanelActions(
 	selectedIds: string[],
@@ -18,8 +18,14 @@ export function usePanelActions(
 		getGpt,
 		updateGpt,
 		populateGpts,
+		updateConversation,
 	} = useSupabase();
-	const { toggleCollapsed, isMobile, menuCollapsed } = useAppInfoStore();
+	const {
+		toggleCollapsed,
+		isMobile,
+		menuCollapsed,
+		update: updateAppInfo,
+	} = useAppInfoStore();
 	const { update: updatePreferences } = usePreferencesStore();
 
 	// -----------------------MAIN METHODS
@@ -83,6 +89,39 @@ export function usePanelActions(
 		updatePreferences({ lastConversation: id });
 		if (isMobile && !menuCollapsed) toggleCollapsed();
 	}
+	async function onRenameConversation(id: string) {
+		const conversation = Conversations.find((e) => e.id === id);
+		const name = await swalPromptText({
+			title: "Rename conversation",
+			initialValue: conversation?.name,
+		});
+		if (!name || name === conversation?.name) return;
+		await updateConversation(id, { name });
+	}
+
+	async function onTogglePinConversation(id: string) {
+		const conversation = Conversations.find((e) => e.id === id);
+		const pinned = !conversation?.pinned;
+		const save = async () => {
+			updateAppInfo({ blockingMsg: pinned ? "Pinning..." : "Unpinning..." });
+			try {
+				await updateConversation(id, { pinned });
+			} finally {
+				updateAppInfo({ blockingMsg: null });
+			}
+		};
+
+		if (pinned) {
+			await save();
+			return;
+		}
+		await swalApiConfirm({
+			callback: save,
+			confirmMsg: "This conversation will move back to History",
+			fireSuccess: false,
+		});
+	}
+
 	function onCreateGpt(_clickEvent: any, createGptInit?: ICreateGptInit) {
 		update({
 			mainScreen: "gptCreate",
@@ -134,5 +173,7 @@ export function usePanelActions(
 		onEditGpt,
 		onIncreaseGptOrder,
 		onBatchDeleteConversations,
+		onRenameConversation,
+		onTogglePinConversation,
 	};
 }
