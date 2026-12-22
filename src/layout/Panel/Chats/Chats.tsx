@@ -1,6 +1,7 @@
 // ---Dependencies
 import { Icon } from "@iconify/react";
 import { Input } from "antd";
+import type { KeyboardEvent } from "react";
 import type { Conversation } from "src/database/Conversations/definitions";
 import { useAppLogicStore } from "src/store/appLogic";
 import { useSupabase } from "src/utils/app/useSupabase";
@@ -11,12 +12,17 @@ import { PanelTitle } from "../common/PanelTitle/PanelTitle";
 import { usePanelActions } from "../usePanelActions";
 import { ChatCard } from "./ChatCard/ChatCard";
 import { ChatFooter } from "./ChatFooter/ChatFooter";
+import { SearchResultCard } from "./SearchResultCard/SearchResultCard";
+import { CHAT_SEARCH_INPUT_ID, useChatSearch } from "./useChatSearch";
 // ---Styles
 import style from "./Chats.module.scss";
+
+const SHORTCUT_LABEL = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K";
 
 /**
  * Chats Component: Conversaciones fijadas arriba (con scroll propio) y el historial debajo.
  * Ambas listas conservan el orden por fecha de uso que trae `Conversations`.
+ * Con búsqueda activa se reemplazan por coincidencias de nombre y de contenido.
  */
 export function Chats() {
 	// -----------------------CONSTS, HOOKS, STATES
@@ -38,8 +44,10 @@ export function Chats() {
 		onBatchDeleteConversations,
 		onRenameConversation,
 		onTogglePinConversation,
+		onOpenSearchResult,
 	} = usePanelActions(selectedIds, selectNone);
 	const { deleteConversation } = useSupabase();
+	const search = useChatSearch(userConversations);
 
 	const onGetGpt = (id: string) => {
 		const result = GPTs.find((e) => e.id === id);
@@ -58,7 +66,7 @@ export function Chats() {
 	};
 	// -----------------------MAIN METHODS
 	// -----------------------AUX METHODS
-	function renderCard(conversation: WithId<Conversation>) {
+	function renderCard(conversation: WithId<Conversation>, highlight?: string) {
 		return (
 			<ChatCard
 				key={conversation.id}
@@ -71,34 +79,85 @@ export function Chats() {
 				onGetGpt={onGetGpt}
 				isCheckSelected={isSelected(conversation.id)}
 				toggleSelectOne={toggleSelectOne}
+				highlight={highlight}
 			/>
 		);
+	}
+
+	function onSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+		if (event.key !== "Escape") return;
+		search.clear();
+		event.currentTarget.blur();
 	}
 	// -----------------------RENDER
 	return (
 		<div className={style.Chats}>
-			{/* Maqueta: la búsqueda aún no filtra */}
 			<div className="search">
 				<Input
-					placeholder="Search conversations..."
+					id={CHAT_SEARCH_INPUT_ID}
+					value={search.query}
+					onChange={(e) => search.onChange(e.target.value)}
+					onKeyDown={onSearchKeyDown}
+					placeholder="Search conversations and messages..."
 					prefix={<Icon icon="mdi:magnify" />}
+					suffix={!search.query && <kbd>{SHORTCUT_LABEL}</kbd>}
 					allowClear
 				/>
 			</div>
-			{!!pinnedConversations.length && (
-				<section className="pinned">
-					<PanelTitle title="Pinned" icon="mdi:pin" />
-					<div className="pinnedList">
-						{pinnedConversations.map(renderCard)}
-					</div>
-				</section>
+			{search.isActive ? (
+				<>
+					<PanelTitle
+						title={`Conversations · ${search.nameMatches.length}`}
+						icon="mdi:forum-outline"
+					/>
+					{search.nameMatches.map((e) => renderCard(e, search.trimmedQuery))}
+
+					{search.searchesMessages && (
+						<>
+							<PanelTitle
+								title={
+									search.isSearchingMessages
+										? "Messages · searching..."
+										: `Messages · ${search.messageMatches.length}`
+								}
+								icon="mdi:text-search"
+							/>
+							{search.messageMatches.map(({ result, conversation }) => (
+								<SearchResultCard
+									key={result.message_id}
+									result={result}
+									conversation={conversation}
+									gpt={onGetGpt(conversation.gpt_base)}
+									onOpen={onOpenSearchResult}
+								/>
+							))}
+						</>
+					)}
+
+					{search.hasNoResults && (
+						<p className="searchEmpty">
+							No results for “{search.trimmedQuery}”
+						</p>
+					)}
+				</>
+			) : (
+				<>
+					{!!pinnedConversations.length && (
+						<section className="pinned">
+							<PanelTitle title="Pinned" icon="mdi:pin" />
+							<div className="pinnedList">
+								{pinnedConversations.map((e) => renderCard(e))}
+							</div>
+						</section>
+					)}
+					<PanelTitle
+						title="History"
+						icon="mdi:history"
+						toggleSelectAll={toggleSelectAll}
+					/>
+					{historyConversations.map((e) => renderCard(e))}
+				</>
 			)}
-			<PanelTitle
-				title="History"
-				icon="mdi:history"
-				toggleSelectAll={toggleSelectAll}
-			/>
-			{historyConversations.map(renderCard)}
 			<ChatFooter
 				selectedIds={selectedIds}
 				onBatchDelete={onBatchDeleteConversations}

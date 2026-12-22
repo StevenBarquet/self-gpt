@@ -22,6 +22,9 @@ $primaryColor18: mix($primaryColor, black, 20%);
 $primaryColor19: mix($primaryColor, black, 10%);
 $primaryColor20: mix($primaryColor, black, 0%);
 
+//----------------------Accent (acciones principales; mismo valor que ACCENT_COLOR en appConfig/constants)
+$accentColor: #2c67c5;
+
 //----------------------Dark
 $dark: #000000;
 $dark1: mix($dark, white, 10%);

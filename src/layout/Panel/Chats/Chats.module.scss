@@ -42,6 +42,22 @@
     font-size: 18px;
     opacity: 0.7;
   }
+
+  .search kbd {
+    padding: 1px 6px;
+    border: 1px solid $primaryColor15;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 11px;
+    color: $primaryColor5;
+  }
+
+  .searchEmpty {
+    margin: 24px 16px;
+    text-align: center;
+    font-size: 14px;
+    color: $primaryColor5;
+  }
 }
 
 // // desk mob xs sm md lg xl xxl

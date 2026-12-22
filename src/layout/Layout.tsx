@@ -5,6 +5,9 @@ import { Layout as AntLayout, Button } from 'antd';
 import { createContext, type RefObject, useRef, type ReactNode } from 'react';
 import { AntdProvDark } from 'src/providers/AntdProvDark/AntdProv';
 import { useAppInfoStore } from 'src/store/appInfo';
+import { useAppLogicStore } from 'src/store/appLogic';
+import useEventListener from 'src/utils/hooks/useEventListener';
+import { CHAT_SEARCH_INPUT_ID } from './Panel/Chats/useChatSearch';
 import style from './Layout.module.scss';
 import { MessagesPagination } from './MessagesPagination/MessagesPagination';
 import { ModelSelector } from './ModelSelector/ModelSelector';
@@ -31,8 +34,19 @@ interface Props {
 export function Layout({ children }: Props) {
   // -----------------------CONSTS, HOOKS, STATES
   const { isMobile, menuCollapsed, toggleCollapsed } = useAppInfoStore();
+  const updateAppLogic = useAppLogicStore((s) => s.update);
   const isExpandedMobile = isMobile && !menuCollapsed;
   const contentRef = useRef<HTMLDivElement>(null);
+
+  // Aquí y no en Chats: el panel puede estar cerrado (desmontado) cuando se pulsa el atajo
+  useEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey)) return;
+    event.preventDefault();
+    updateAppLogic({ panelTab: 'chats' });
+    if (menuCollapsed) toggleCollapsed();
+    // Esperar a que el panel y la pestaña Chats se monten
+    setTimeout(() => document.getElementById(CHAT_SEARCH_INPUT_ID)?.focus(), 50);
+  });
 
   const leftPanelWidth = menuCollapsed ? (isMobile ? '20px' : '80px') : isMobile ? '82vw' : '470px';
   // const rightMargin = isMobile ? '- 20px' : '- 70px';

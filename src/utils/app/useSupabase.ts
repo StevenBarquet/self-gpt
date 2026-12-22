@@ -2,7 +2,11 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useState } from "react";
 import type { Conversation } from "src/database/Conversations/definitions";
 import type { GPT } from "src/database/GPTs/definitions";
-import type { Message } from "src/database/Messages/definitions";
+import {
+	MESSAGE_COLUMNS,
+	type Message,
+	type MessageSearchResult,
+} from "src/database/Messages/definitions";
 import { useAppLogicStore } from "src/store/appLogic";
 import { useKeysStore } from "src/store/keys";
 import { swalApiError } from "../functions/alertUtils";
@@ -417,7 +421,7 @@ export function useSupabase() {
 		try {
 			const { data } = await supabase
 				.from("messages")
-				.select("*")
+				.select(MESSAGE_COLUMNS)
 				.eq("conversation", chatId)
 				.order("timestamp", { ascending: true });
 
@@ -428,6 +432,24 @@ export function useSupabase() {
 			return null;
 		} finally {
 			setIsLoading(false);
+		}
+	}
+
+	/** Full-text search en mensajes (RPC `search_messages`, ver SQL-INIT.sql) */
+	async function searchMessages(query: string, maxResults = 20) {
+		try {
+			const { data, error } = await supabase.rpc("search_messages", {
+				q: query,
+				max_results: maxResults,
+			});
+
+			if (error) throw error;
+
+			return (data ?? []) as MessageSearchResult[];
+		} catch (error: any) {
+			console.log(error);
+			await swalApiError(error?.message || "Error al buscar mensajes");
+			return null;
 		}
 	}
 
@@ -465,7 +487,7 @@ export function useSupabase() {
 		try {
 			const { data, error } = await supabase
 				.from("messages")
-				.select("*")
+				.select(MESSAGE_COLUMNS)
 				.filter("gpt", "eq", gptId)
 				.filter("original_context", "eq", true)
 				.order("timestamp", { ascending: true });
@@ -531,6 +553,7 @@ export function useSupabase() {
 		deleteMessagesFrom,
 		populateConversations,
 		getChat,
+		searchMessages,
 		createUserChat,
 		updateConversation,
 		addContext,

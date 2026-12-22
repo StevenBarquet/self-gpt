@@ -4,6 +4,7 @@ import { useAppLogicStore } from "src/store/appLogic";
 import { usePreferencesStore } from "src/store/preferences";
 import { useSupabase } from "src/utils/app/useSupabase";
 import { swalApiConfirm, swalPromptText } from "src/utils/functions/alertUtils";
+import { getMessagePage } from "src/utils/functions/paginationUtils";
 
 export function usePanelActions(
 	selectedIds: string[],
@@ -128,6 +129,21 @@ export function usePanelActions(
 		});
 	}
 
+	/** Abre la conversación de un resultado de búsqueda en la página donde está el mensaje */
+	function onOpenSearchResult(conversationId: string, messageId: string) {
+		const { selectedConversation, allMessages, pageSize } =
+			useAppLogicStore.getState();
+		// Misma conversación: no se recarga, así que se cambia de página directo
+		if (selectedConversation === conversationId && allMessages) {
+			const page = getMessagePage(allMessages, messageId, pageSize);
+			if (page) update({ currentPage: page });
+			if (isMobile && !menuCollapsed) toggleCollapsed();
+			return;
+		}
+		update({ focusMessageId: messageId });
+		onClickConversation(conversationId);
+	}
+
 	function onCreateGpt(_clickEvent: any, createGptInit?: ICreateGptInit) {
 		update({
 			mainScreen: "gptCreate",
@@ -181,5 +197,6 @@ export function usePanelActions(
 		onBatchDeleteConversations,
 		onRenameConversation,
 		onTogglePinConversation,
+		onOpenSearchResult,
 	};
 }

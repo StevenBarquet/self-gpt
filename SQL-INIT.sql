@@ -88,6 +88,14 @@ VALUES
   );
 
 ----------------3rd Query: messages ---------------
+-- Búsqueda sin acentos ni stemming: los chats mezclan español, inglés y código
+CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA extensions;
+
+CREATE TEXT SEARCH CONFIGURATION public.simple_unaccent (COPY = simple);
+
+ALTER TEXT SEARCH CONFIGURATION public.simple_unaccent
+  ALTER MAPPING FOR hword, hword_part, word WITH extensions.unaccent, simple;
+
 CREATE TABLE messages (
   id UUID DEFAULT uuid_generate_v4 () PRIMARY KEY,
   role VARCHAR CHECK(
@@ -106,12 +114,57 @@ CREATE TABLE messages (
   is_image_prompt BOOLEAN DEFAULT FALSE,
   original_context BOOLEAN NOT NULL,
   gpt UUID NOT NULL REFERENCES gpts (id) ON DELETE CASCADE,
-  conversation UUID NOT NULL REFERENCES conversations (id) ON DELETE CASCADE
+  conversation UUID NOT NULL REFERENCES conversations (id) ON DELETE CASCADE,
+  -- Postgres la calcula sola en cada insert/update; el código nunca escribe en ella
+  search tsvector GENERATED ALWAYS AS (to_tsvector('public.simple_unaccent', content)) STORED
 );
 
 -- Postgres no indexa las foreign keys: cada chat se carga por conversación ordenado por fecha
 CREATE INDEX IF NOT EXISTS messages_conversation_ts_idx ON messages (conversation, timestamp);
 CREATE INDEX IF NOT EXISTS messages_gpt_ctx_idx ON messages (gpt) WHERE original_context = true;
+CREATE INDEX IF NOT EXISTS messages_search_idx ON messages USING gin (search);
+
+-- Búsqueda de la barra lateral: una fila por conversación con su mejor coincidencia.
+-- El fragmento marca coincidencias con [[ ]] (no HTML: el contenido puede traer HTML y sería XSS)
+CREATE OR REPLACE FUNCTION public.search_messages(q text, max_results int DEFAULT 20)
+RETURNS TABLE (
+  conversation uuid, message_id uuid, message_timestamp timestamptz,
+  role varchar, snippet text, rank real, match_count bigint
+)
+LANGUAGE sql STABLE
+SET search_path = public, extensions
+AS $$
+  WITH query AS (
+    -- Cada palabra se vuelve prefijo y se combinan con AND: "config web" → config:* & web:*
+    SELECT to_tsquery('public.simple_unaccent', string_agg(w || ':*', ' & ')) AS tsq
+    FROM unnest(regexp_split_to_array(
+      regexp_replace(lower(q), '[^[:alnum:][:space:]]', ' ', 'g'), '\s+')) AS w
+    WHERE w <> ''
+  ),
+  ranked AS (
+    SELECT m.id, m.conversation, m.timestamp, m.role, m.content,
+           ts_rank(m.search, query.tsq) AS rank,
+           count(*) OVER (PARTITION BY m.conversation) AS match_count,
+           row_number() OVER (PARTITION BY m.conversation
+                              ORDER BY ts_rank(m.search, query.tsq) DESC, m.timestamp DESC) AS rn
+    FROM messages m, query
+    WHERE query.tsq IS NOT NULL
+      AND m.original_context = false
+      AND m.search @@ query.tsq
+  ),
+  best AS (
+    -- LIMIT antes de ts_headline: generar fragmentos es lo caro
+    SELECT * FROM ranked WHERE rn = 1
+    ORDER BY rank DESC, timestamp DESC
+    LIMIT max_results
+  )
+  SELECT b.conversation, b.id, b.timestamp, b.role,
+         ts_headline('public.simple_unaccent', b.content, (SELECT tsq FROM query),
+           'StartSel=[[, StopSel=]], MinWords=12, MaxWords=24, MaxFragments=1'),
+         b.rank, b.match_count
+  FROM best b
+  ORDER BY b.rank DESC, b.timestamp DESC;
+$$;
 
 alter table
   messages enable row level security;

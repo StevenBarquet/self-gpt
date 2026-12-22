@@ -26,6 +26,7 @@ interface State {
 	panelTab: "gpts" | "chats"; // Sidebar tabs panel
 	aiAnswer: string; // Real time streaming answer
 	createGptInit?: ICreateGptInit;
+	focusMessageId?: string; // Resultado de búsqueda: al cargar la conversación se abre en su página
 }
 
 const initialState: State = {

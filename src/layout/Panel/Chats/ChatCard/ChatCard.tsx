@@ -6,7 +6,9 @@ import React, { useState } from "react";
 import { DynamicIcon } from "src/common/DynamicIcon/DynamicIcon";
 import type { Conversation } from "src/database/Conversations/definitions";
 import type { GPT } from "src/database/GPTs/definitions";
+import { splitByQuery } from "src/utils/functions/searchUtils";
 import type { WithId } from "src/utils/functions/typesUtils";
+import { HighlightedText } from "../HighlightedText/HighlightedText";
 // ---Styles
 import style from "./ChatCard.module.scss";
 
@@ -19,6 +21,8 @@ interface Props extends WithId<Conversation> {
 	onGetGpt: (id: string) => WithId<GPT> | undefined;
 	isCheckSelected: boolean;
 	toggleSelectOne: (id: string) => void;
+	/** Búsqueda activa: resalta sus palabras en el nombre */
+	highlight?: string;
 }
 
 /**
@@ -38,6 +42,7 @@ export function ChatCard({
 	pinned: isPinned,
 	isCheckSelected,
 	toggleSelectOne,
+	highlight,
 }: Props) {
 	// -----------------------CONSTS, HOOKS, STATES
 	const gpt = onGetGpt(gpt_base!);
@@ -69,7 +74,13 @@ export function ChatCard({
 				>
 					<DynamicIcon icon={gpt.icon} />
 					<section>
-						<p>{name}</p>
+						<p>
+							{highlight ? (
+								<HighlightedText segments={splitByQuery(name ?? "", highlight)} />
+							) : (
+								name
+							)}
+						</p>
 					</section>
 				</Button>
 			</Tooltip>

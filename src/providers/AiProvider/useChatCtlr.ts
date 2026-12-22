@@ -3,6 +3,7 @@ import type { Message } from "src/database/Messages/definitions";
 import { useAppLogicStore } from "src/store/appLogic";
 import { useSupabase } from "src/utils/app/useSupabase";
 import { swalApiError } from "src/utils/functions/alertUtils";
+import { getMessagePage } from "src/utils/functions/paginationUtils";
 import type { WithId } from "src/utils/functions/typesUtils";
 
 const CHAT_TYPES = {
@@ -44,7 +45,14 @@ export function useChatCtlr() {
 		const totalPages = Math.ceil(
 			msgs.filter((e) => !e.original_context).length / pageSize,
 		);
-		update({ allMessages: msgs, currentPage: totalPages });
+		// Si se llegó desde la búsqueda, abrir en la página del mensaje; si no, en la última
+		const { focusMessageId } = useAppLogicStore.getState();
+		const focusPage = focusMessageId && getMessagePage(msgs, focusMessageId, pageSize);
+		update({
+			allMessages: msgs,
+			currentPage: focusPage || totalPages,
+			focusMessageId: undefined,
+		});
 	};
 	const setAllMessages = useCallback(updateMessages, [updateMessages]);
 

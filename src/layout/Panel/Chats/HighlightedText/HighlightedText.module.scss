@@ -1,0 +1,11 @@
+@import "/src/styles/variables";
+@import "/src/styles/utils";
+
+.HighlightedText {
+  mark {
+    padding: 0 2px;
+    border-radius: 3px;
+    background-color: rgba($accentColor, 0.45);
+    color: white;
+  }
+}
