@@ -6,30 +6,38 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: space-evenly;
-  width: 470px;
+  gap: 6px;
+  // Ancho fluido: con un ancho fijo la barra de scroll del panel tapa la columna de acciones
+  width: 100%;
+  max-width: 470px;
+  padding-right: 6px;
+  box-sizing: border-box;
   @include onlyIn(mob) {
-    width: 85vw;
+    max-width: 85vw;
   }
 
+  // 3x2: acciones en las 2 primeras columnas, flechas de orden en la tercera
   .options {
+    flex-shrink: 0;
     display: grid;
-    margin-left: 2%;
-    grid-template-columns: repeat(2, 1fr);
-    width: 19%;
-    @include onlyIn(mob) {
-      width: 22vw;
-    }
-    gap: 0;
+    grid-template-columns: repeat(3, 32px);
     .ant-btn {
-      // background-color: black;
-      width: 40px;
-      text-align: center;
-      padding: 4px 0;
+      width: 32px;
+      padding: 0;
     }
     svg {
-      font-size: 22px;
+      font-size: 18px;
     }
+  }
+
+  .options .orderUp {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .options .orderDown {
+    grid-column: 3;
+    grid-row: 2;
   }
 
   .gptBtn {
@@ -45,12 +53,10 @@
       Segoe UI Emoji,
       Segoe UI Symbol;
     box-shadow: 1px 2px 1px $primaryColor9;
-    width: 72%;
-    @include onlyIn(mob) {
-      width: 53vw;
-    }
+    flex: 1;
+    min-width: 0;
     height: 76px;
-    margin: 5px auto;
+    margin: 5px 0;
     display: flex;
     flex-direction: row;
     align-items: center;

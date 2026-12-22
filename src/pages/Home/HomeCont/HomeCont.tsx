@@ -28,7 +28,7 @@ export function HomeCont(): ReactElement {
   const { lastConversation } = usePreferencesStore();
   const { getChat, populateGpts, populateConversations } = useSupabase();
   const { update } = useAppLogicStore();
-  const { toggleCollapsed, isMobile } = useAppInfoStore();
+  const { toggleCollapsed, isMobile, update: updateAppInfo } = useAppInfoStore();
 
   useEffect(() => {
     (async () => {
@@ -38,7 +38,10 @@ export function HomeCont(): ReactElement {
 
   // -----------------------MAIN METHODS
   async function loadLastConversation() {
-    if (mainScreen === 'empty' && !!lastConversation?.length) {
+    if (mainScreen !== 'empty' || !lastConversation?.length) return;
+    // Bloquea desde el inicio: sin esto la app parece lista y de golpe salta al último chat
+    updateAppInfo({ blockingMsg: 'Loading last chat...' });
+    try {
       const messages = await getChat(lastConversation);
       if (!messages?.length) return;
       // Si llegamos aquí, si existe la conversación y hay mensajes
@@ -53,9 +56,36 @@ export function HomeCont(): ReactElement {
         aiAnswer: '', // Limpia la última respuesta del chat
       });
       if (isMobile) toggleCollapsed();
+      await waitForChatMessages(lastConversation);
+    } finally {
+      updateAppInfo({ blockingMsg: null });
     }
   }
   // -----------------------AUX METHODS
+  /**
+   * Resuelve cuando los mensajes de la conversación ya están en el store. Los carga useChatCtlr al
+   * cambiar selectedConversation; el timeout evita un overlay eterno si esa carga falla.
+   */
+  function waitForChatMessages(conversationId: string, timeoutMs = 10000) {
+    const isLoaded = (msgs?: { conversation: string }[]) =>
+      !!msgs?.some((m) => m.conversation === conversationId);
+
+    return new Promise<void>((resolve) => {
+      if (isLoaded(useAppLogicStore.getState().allMessages)) {
+        resolve();
+        return;
+      }
+      const timer = setTimeout(done, timeoutMs);
+      const unsubscribe = useAppLogicStore.subscribe((s) => {
+        if (isLoaded(s.allMessages)) done();
+      });
+      function done() {
+        clearTimeout(timer);
+        unsubscribe();
+        resolve();
+      }
+    });
+  }
   // -----------------------RENDER
   return (
     <Layout>

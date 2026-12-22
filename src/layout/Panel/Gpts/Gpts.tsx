@@ -23,7 +23,7 @@ export function Gpts() {
 		onCreateGpt,
 		onDeleteGpt,
 		onEditGpt,
-		onIncreaseGptOrder,
+		onMoveGpt,
 	} = usePanelActions(selectedIds);
 
 	// -----------------------MAIN METHODS
@@ -31,19 +31,24 @@ export function Gpts() {
 	// -----------------------RENDER
 	return (
 		<div className={style["Gpts"]}>
-			<PanelTitle title="Select all" toggleSelectAll={toggleSelectAll} />
+			<PanelTitle
+				title="My GPTs"
+				icon="carbon:area-custom"
+				toggleSelectAll={toggleSelectAll}
+			/>
 			{GPTs.map((e, i) => (
 				<GptCard
-					key={`GptCard-${i}`}
+					key={e.id}
 					{...e}
 					onClickGpt={onClickGpt}
 					isActive={selectedGpt === e.id}
 					isFirst={i === 0}
+					isLast={i === GPTs.length - 1}
 					isCheckSelected={isSelected(e.id)}
 					toggleSelectOne={toggleSelectOne}
 					onDelete={onDeleteGpt}
 					onEditGpt={onEditGpt}
-					onIncreaseGptOrder={onIncreaseGptOrder}
+					onMoveGpt={onMoveGpt}
 				/>
 			))}
 			<GptFooter

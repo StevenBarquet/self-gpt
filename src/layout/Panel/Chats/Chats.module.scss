@@ -22,18 +22,6 @@
     padding-bottom: 6px;
   }
 
-  .pinned header {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: $primaryColor5;
-  }
-
   // Tope de altura: si hay muchas fijadas se scrollean aquí sin empujar el historial
   .pinnedList {
     max-height: 35vh;

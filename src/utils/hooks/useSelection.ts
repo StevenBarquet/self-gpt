@@ -18,7 +18,9 @@ export const useSelection = <T extends { id: string }>(initialArray: T[]) => {
 	 * If not all items are currently selected, it selects all of them.
 	 */
 	const toggleSelectAll = () => {
-		if (selectedIds.size === initialArray.length) {
+		// Por contenido y no por tamaño: puede haber seleccionados fuera de la lista (selección individual)
+		const allSelected = initialArray.every((item) => selectedIds.has(item.id));
+		if (allSelected) {
 			setSelectedIds(new Set());
 		} else {
 			setSelectedIds(new Set(initialArray.map((item) => item.id)));

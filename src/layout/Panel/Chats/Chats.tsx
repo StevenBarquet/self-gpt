@@ -31,7 +31,7 @@ export function Chats() {
 		toggleSelectAll,
 		toggleSelectOne,
 		selectedIds,
-	} = useSelection(userConversations);
+	} = useSelection(historyConversations); // "History" selecciona todo menos las fijadas
 
 	const {
 		onClickConversation,
@@ -87,16 +87,17 @@ export function Chats() {
 			</div>
 			{!!pinnedConversations.length && (
 				<section className="pinned">
-					<header>
-						<Icon icon="mdi:pin" />
-						Pinned
-					</header>
+					<PanelTitle title="Pinned" icon="mdi:pin" />
 					<div className="pinnedList">
 						{pinnedConversations.map(renderCard)}
 					</div>
 				</section>
 			)}
-			<PanelTitle title="History" toggleSelectAll={toggleSelectAll} />
+			<PanelTitle
+				title="History"
+				icon="mdi:history"
+				toggleSelectAll={toggleSelectAll}
+			/>
 			{historyConversations.map(renderCard)}
 			<ChatFooter
 				selectedIds={selectedIds}

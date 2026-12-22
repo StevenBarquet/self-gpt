@@ -3,28 +3,28 @@
 @import "/src/styles/utils";
 
 .PanelTitle {
-  font-family:
-    ui-sans-serif,
-    -apple-system,
-    system-ui,
-    Segoe UI,
-    Helvetica,
-    Apple Color Emoji,
-    Arial,
-    sans-serif,
-    Segoe UI Emoji,
-    Segoe UI Symbol;
-  background-color: $primaryColor;
-  padding: 3px 3px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 8px 6px 14px;
+  box-sizing: border-box;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $primaryColor5;
 
+  .title {
+    flex: 1;
+  }
+
+  // Acción secundaria: no compite con el título
   .ant-btn {
-    font-size: 20px;
-    text-align: center;
-    padding-bottom: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: normal;
+    color: $primaryColor5;
   }
 }
-
-// // desk mob xs sm md lg xl xxl
-// @include onlyIn(lg) {
-//   background-color: #f28181;
-// }

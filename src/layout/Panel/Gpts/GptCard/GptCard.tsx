@@ -13,11 +13,12 @@ interface Props extends WithId<GPT> {
 	onClickGpt: (id: string) => void;
 	isActive: boolean;
 	isFirst?: boolean;
+	isLast?: boolean;
 	isCheckSelected: boolean;
 	toggleSelectOne: (id: string) => void;
 	onDelete: (id: string) => void;
 	onEditGpt: (id: string) => void;
-	onIncreaseGptOrder: (id: string) => void;
+	onMoveGpt: (id: string, direction: "up" | "down") => void;
 }
 
 /**
@@ -32,11 +33,12 @@ export function GptCard({
 	isActive,
 	isCheckSelected,
 	isFirst,
+	isLast,
 	onClickGpt,
 	toggleSelectOne,
 	onDelete,
 	onEditGpt,
-	onIncreaseGptOrder,
+	onMoveGpt,
 }: Props) {
 	// -----------------------CONSTS, HOOKS, STATES
 	const [visible, setVisible] = useState(false);
@@ -81,11 +83,22 @@ export function GptCard({
 					</Button>
 				</Tooltip>
 				<Button
-					onClick={() => onIncreaseGptOrder(id)}
+					onClick={() => onMoveGpt(id, "up")}
 					type="text"
 					disabled={isFirst}
+					className="orderUp"
+					aria-label="Move up"
 				>
 					<Icon icon="mdi:arrow-up-bold" />
+				</Button>
+				<Button
+					onClick={() => onMoveGpt(id, "down")}
+					type="text"
+					disabled={isLast}
+					className="orderDown"
+					aria-label="Move down"
+				>
+					<Icon icon="mdi:arrow-down-bold" />
 				</Button>
 			</div>
 		</div>

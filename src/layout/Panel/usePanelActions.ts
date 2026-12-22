@@ -61,17 +61,23 @@ export function usePanelActions(
 		});
 	}
 
-	async function onIncreaseGptOrder(id: string) {
+	/** Intercambia el timestamp con el vecino: la lista de GPTs se ordena por timestamp descendente */
+	async function onMoveGpt(id: string, direction: "up" | "down") {
 		const currentIndex = GPTs.findIndex((e) => e.id === id);
 		const gpt = GPTs[currentIndex];
-		const higherGpt = GPTs[currentIndex - 1];
+		const neighbor = GPTs[currentIndex + (direction === "up" ? -1 : 1)];
+		if (!gpt || !neighbor) return;
 
-		const promiseList = [
-			updateGpt(gpt.id, { timestamp: higherGpt.timestamp }),
-			updateGpt(higherGpt.id, { timestamp: gpt.timestamp }),
-		];
-		await Promise.all(promiseList);
-		await populateGpts();
+		updateAppInfo({ blockingMsg: "Reordering..." });
+		try {
+			await Promise.all([
+				updateGpt(gpt.id, { timestamp: neighbor.timestamp }),
+				updateGpt(neighbor.id, { timestamp: gpt.timestamp }),
+			]);
+			await populateGpts();
+		} finally {
+			updateAppInfo({ blockingMsg: null });
+		}
 	}
 
 	function onClickConversation(id: string) {
@@ -171,7 +177,7 @@ export function usePanelActions(
 		onDeleteGpt,
 		onBatchDeleteGpt,
 		onEditGpt,
-		onIncreaseGptOrder,
+		onMoveGpt,
 		onBatchDeleteConversations,
 		onRenameConversation,
 		onTogglePinConversation,
