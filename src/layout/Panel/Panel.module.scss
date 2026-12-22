@@ -15,21 +15,69 @@
     Segoe UI Emoji,
     Segoe UI Symbol;
 
-  .tabTitle {
-    font-weight: 600;
-    font-size: 18px;
-    display: flex;
+  // -----------------------Selector segmentado (pill)
+  // El contenedor de las tabs hace de riel; el ink-bar de antd es la píldora activa.
+  // Prefijo .ant-tabs-top: los selectores de antd llevan 2-3 clases y sin él empatan o ganan
+  .ant-tabs-top .ant-tabs-nav {
+    margin: 12px 12px 8px;
+    padding: 4px;
+    border: 1px solid $primaryColor15;
+    border-radius: 12px;
+    background-color: $primaryColor19;
+  }
+
+  .ant-tabs-top .ant-tabs-nav::before {
+    border-bottom: none;
+  }
+
+  .ant-tabs-top .ant-tabs-nav-list {
+    flex: 1;
+  }
+
+  .ant-tabs-top .ant-tabs-tab {
+    position: relative;
+    z-index: 1; // Encima de la píldora
+    flex: 1;
     justify-content: center;
+    margin: 0;
+    padding: 8px 0;
+  }
+
+  .ant-tabs-top .ant-tabs-tab + .ant-tabs-tab {
+    margin: 0;
+  }
+
+  // antd anima left/width al cambiar de tab: la píldora se desliza sola
+  .ant-tabs-top .ant-tabs-nav .ant-tabs-ink-bar {
+    z-index: 0;
+    top: 0;
+    bottom: 0;
+    height: auto; // antd la deja en 2px (línea inferior)
+    border-radius: 9px;
+    background-color: $primaryColor14;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  }
+
+  .tabTitle {
+    display: flex;
     align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: $primaryColor5;
+    transition: color 0.2s;
 
     svg {
-      font-size: 23px;
-      margin-left: 5px;
+      font-size: 17px;
     }
   }
 
-  .ant-tabs-tab-active .ant-tabs-tab-btn {
-    color: $primaryColor6 !important;
+  .ant-tabs-tab:hover .tabTitle {
+    color: $primaryColor3;
+  }
+
+  .ant-tabs-tab-active .tabTitle {
+    color: white;
   }
 }
 

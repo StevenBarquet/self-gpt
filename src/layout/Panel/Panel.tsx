@@ -26,7 +26,8 @@ export function Panel() {
 			key: "gpts",
 			label: (
 				<div className="tabTitle">
-					GPTs <Icon icon="carbon:area-custom" />
+					<Icon icon="carbon:area-custom" />
+					GPTs
 				</div>
 			),
 			children: isLoading ? <Spinner /> : <Gpts />,
@@ -35,7 +36,8 @@ export function Panel() {
 			key: "chats",
 			label: (
 				<div className="tabTitle">
-					Chats <Icon icon="heroicons-outline:chat" />
+					<Icon icon="heroicons-outline:chat" />
+					Chats
 				</div>
 			),
 			children: isLoading ? <Spinner /> : <Chats />,
@@ -58,7 +60,7 @@ export function Panel() {
 	// -----------------------RENDER
 	return (
 		<div className={style["Panel"]}>
-			<Tabs activeKey={panelTab} items={items} onChange={onChange} centered />
+			<Tabs activeKey={panelTab} items={items} onChange={onChange} />
 		</div>
 	);
 }
