@@ -1,8 +1,11 @@
 // ---Dependencies
-
 import { Icon } from "@iconify/react";
-import { Button } from "antd";
-import React from "react";
+import { Button, ConfigProvider, Tooltip } from "antd";
+import type { ReactElement } from "react";
+// ---Components
+import { PanelFooter } from "../../common/PanelFooter/PanelFooter";
+// ---Config
+import { ACCENT_COLOR } from "src/appConfig/constants";
 // ---Styles
 import style from "./GptFooter.module.scss";
 
@@ -13,40 +16,39 @@ interface Props {
 }
 
 /**
- * GptFooter Component:  Descripción del comportamiento...
- * @param {Props} props - Parámetros del componente como: ...
+ * GptFooter Component: Crear GPT (acción principal) y borrar los seleccionados
  */
 export function GptFooter({
 	selectedIds,
 	onCreateGpt,
 	onBatchDeleteGpt,
-}: Props) {
-	// -----------------------CONSTS, HOOKS, STATES
-
-	// -----------------------MAIN METHODS
-
-	// -----------------------AUX METHODS
+}: Props): ReactElement {
 	// -----------------------RENDER
 	return (
-		<div className={style["GptFooter"]}>
-			<Button
-				block
-				type="text"
-				icon={<Icon icon="gridicons:create" />}
-				onClick={onCreateGpt}
-			>
-				Create
-			</Button>
-			<Button
-				block
-				danger
-				disabled={!selectedIds.length}
-				type="text"
-				icon={<Icon icon="ic:baseline-delete-sweep" />}
-				onClick={onBatchDeleteGpt}
-			>
-				Delete: {selectedIds.length}
-			</Button>
-		</div>
+		<PanelFooter className={style.GptFooter}>
+			<ConfigProvider theme={{ token: { colorPrimary: ACCENT_COLOR } }}>
+				<Button
+					className="createBtn"
+					type="primary"
+					size="large"
+					icon={<Icon icon="mdi:plus" />}
+					onClick={onCreateGpt}
+				>
+					New GPT
+				</Button>
+			</ConfigProvider>
+			<Tooltip title="Delete selected">
+				<Button
+					danger
+					size="large"
+					disabled={!selectedIds.length}
+					icon={<Icon icon="bi:trash-fill" />}
+					onClick={onBatchDeleteGpt}
+					aria-label={`Delete ${selectedIds.length} selected`}
+				>
+					{selectedIds.length}
+				</Button>
+			</Tooltip>
+		</PanelFooter>
 	);
 }

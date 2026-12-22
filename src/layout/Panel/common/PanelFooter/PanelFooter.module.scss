@@ -1,0 +1,21 @@
+@import "/src/styles/variables";
+@import "/src/styles/animations";
+@import "/src/styles/utils";
+
+.PanelFooter {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 470px;
+  padding: 24px 12px 12px;
+  box-sizing: border-box;
+  // Sin barra sólida: las cards se desvanecen al pasar por debajo
+  background: linear-gradient(to bottom, transparent, $primaryColor18 45%);
+  @include onlyIn(mob) {
+    width: 85vw;
+  }
+}

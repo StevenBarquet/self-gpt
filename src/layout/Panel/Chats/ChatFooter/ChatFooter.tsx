@@ -1,10 +1,9 @@
 // ---Dependencies
-
 import { Icon } from "@iconify/react";
 import { Button } from "antd";
-import React from "react";
-// ---Styles
-import style from "./ChatFooter.module.scss";
+import type { ReactElement } from "react";
+// ---Components
+import { PanelFooter } from "../../common/PanelFooter/PanelFooter";
 
 interface Props {
 	selectedIds: string[];
@@ -12,25 +11,22 @@ interface Props {
 }
 
 /**
- * ChatFooter Component:  Descripción del comportamiento...
- * @param {Props} props - Parámetros del componente como: ...
+ * ChatFooter Component: Borrar las conversaciones seleccionadas
  */
-export function ChatFooter({ selectedIds, onBatchDelete }: Props) {
-	// -----------------------CONSTS, HOOKS, STATES
-	// -----------------------MAIN METHODS
-	// -----------------------AUX METHODS
+export function ChatFooter({ selectedIds, onBatchDelete }: Props): ReactElement {
 	// -----------------------RENDER
 	return (
-		<div className={style["ChatFooter"]}>
+		<PanelFooter className="ChatFooter">
 			<Button
 				block
+				danger
+				size="large"
 				disabled={!selectedIds.length}
-				type="text"
-				icon={<Icon icon="ic:baseline-delete-sweep" />}
+				icon={<Icon icon="bi:trash-fill" />}
 				onClick={onBatchDelete}
 			>
-				Delete: {selectedIds.length}
+				Delete selected ({selectedIds.length})
 			</Button>
-		</div>
+		</PanelFooter>
 	);
 }

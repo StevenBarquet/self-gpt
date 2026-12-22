@@ -14,19 +14,7 @@
     sans-serif,
     Segoe UI Emoji,
     Segoe UI Symbol;
-  padding-bottom: 84px;
-
-  .GptFooter {
-    position: fixed; /* Establecemos el footer como fijo */
-    bottom: 0; /* Fijo en la parte inferior */
-    left: 0; /* Alineación al lado izquierdo */
-    width: 82%;
-
-    // desk mob xs sm md lg xl xxl
-    @include onlyIn(desk) {
-      width: 470px;
-    }
-  }
+  padding-bottom: 80px; // Altura del PanelFooter fijo
 }
 
 // // desk mob xs sm md lg xl xxl

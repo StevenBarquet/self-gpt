@@ -42,12 +42,6 @@
     border-right: 1px solid $primaryColor;
   }
 
-  .GptFooter {
-    @include onlyIn(mob) {
-      width: 85vw !important;
-    }
-  }
-
   .ant-layout-header {
     height: 64px;
     width: 100%;

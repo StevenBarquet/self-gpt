@@ -16,28 +16,15 @@
     max-width: 85vw;
   }
 
-  // 3x2: acciones en las 2 primeras columnas, flechas de orden en la tercera
-  .options {
+  .menuBtn {
     flex-shrink: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 32px);
-    .ant-btn {
-      width: 32px;
-      padding: 0;
-    }
+    width: 32px;
+    height: 40px;
+    padding: 0;
+
     svg {
-      font-size: 18px;
+      font-size: 22px;
     }
-  }
-
-  .options .orderUp {
-    grid-column: 3;
-    grid-row: 1;
-  }
-
-  .options .orderDown {
-    grid-column: 3;
-    grid-row: 2;
   }
 
   .gptBtn {

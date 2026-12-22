@@ -27,6 +27,10 @@ export async function swalApiError(message?: string) {
 		icon: "warning",
 	});
 }
+export async function swalInfo(title: string, text?: string) {
+	await appSwal.fire({ title, text, icon: "info" });
+}
+
 /** Pide un texto al usuario; devuelve undefined si cancela o lo deja vacío */
 export async function swalPromptText({
 	title,

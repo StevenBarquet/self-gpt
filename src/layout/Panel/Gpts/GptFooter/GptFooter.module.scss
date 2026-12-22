@@ -3,28 +3,12 @@
 @import "/src/styles/utils";
 
 .GptFooter {
-  font-family:
-    ui-sans-serif,
-    -apple-system,
-    system-ui,
-    Segoe UI,
-    Helvetica,
-    Apple Color Emoji,
-    Arial,
-    sans-serif,
-    Segoe UI Emoji,
-    Segoe UI Symbol;
-  background-color: $primaryColor;
-  padding: 3px 3px;
+  .createBtn {
+    flex: 1;
+    font-weight: 600;
+  }
 
-  .ant-btn {
-    font-size: 20px;
-    text-align: center;
-    padding-bottom: 5px;
+  svg {
+    font-size: 18px;
   }
 }
-
-// // desk mob xs sm md lg xl xxl
-// @include onlyIn(lg) {
-//   background-color: #f28181;
-// }

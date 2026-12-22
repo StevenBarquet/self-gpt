@@ -1,3 +1,7 @@
+/** Azul de acento para acciones principales (enviar, crear) */
+export const ACCENT_COLOR = "#2c67c5";
+export const ACCENT_HOVER = "#3d7ad8";
+
 export const IMAGE_GENERATED_DISPLAY_SIZE = "512x512";
 
 export const FLAG_WITH_PROMPT_ENHANCER = true;

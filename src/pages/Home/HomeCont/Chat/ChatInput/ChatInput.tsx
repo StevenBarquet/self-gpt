@@ -8,6 +8,7 @@ import type { WithId } from 'src/utils/functions/typesUtils';
 import { Icon } from '@iconify/react';
 import { Spinner } from 'src/common/Spinner/Spinner';
 // ---Config
+import { ACCENT_COLOR, ACCENT_HOVER } from 'src/appConfig/constants';
 import {
   type EffortOption,
   GEMINI_EFFORTS,
@@ -20,9 +21,6 @@ import { useAppLogicStore } from 'src/store/appLogic';
 import { usePreferencesStore } from 'src/store/preferences';
 // ---Styles
 import style from './ChatInput.module.scss';
-
-const ACCENT_COLOR = '#2c67c5';
-const ACCENT_HOVER = '#3d7ad8';
 
 /** Color de acento compartido por el botón de enviar, el switch de contexto y el slider de effort */
 const INPUT_THEME: ThemeConfig = {
