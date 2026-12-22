@@ -17,7 +17,6 @@ export function Chat() {
   const { chatCtlr, aiCtlr } = useContext(AiContext);
   const { isLoading, reloadChatMsgs, messages } = chatCtlr;
   const {
-    inputCtlr,
     ondAsk,
     sdkLoading,
     chatLoading,
@@ -69,7 +68,6 @@ export function Chat() {
       )}
       <ChatInput
         ctxCtlr={ctxCtlr}
-        {...inputCtlr}
         stopGeneration={stopGeneration}
         sdkLoading={sdkLoading}
         chatLoading={chatLoading}

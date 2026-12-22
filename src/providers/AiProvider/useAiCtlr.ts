@@ -8,12 +8,12 @@ import type { Message } from 'src/database/Messages/definitions';
 import { usePanelActions } from 'src/layout/Panel/usePanelActions';
 import { getModelProvider, modelSupportsEffort } from 'src/SUPPORTED_MODELS';
 import { useAppLogicStore } from 'src/store/appLogic';
+import { useChatDraftStore } from 'src/store/chatDraft';
 import { useKeysStore } from 'src/store/keys';
 import { usePreferencesStore } from 'src/store/preferences';
 import { useSupabase } from 'src/utils/app/useSupabase';
 import { swalApiError } from 'src/utils/functions/alertUtils';
 import type { WithId } from 'src/utils/functions/typesUtils';
-import { useInput } from 'src/utils/hooks/useInput';
 import { createStreamAdapters } from './streamAdapters';
 
 interface Props {
@@ -47,7 +47,7 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
     () => createStreamAdapters({ OPEN_AI_API_KEY, GEMINI_API_KEY }),
     [OPEN_AI_API_KEY, GEMINI_API_KEY],
   );
-  const inputCtlr = useInput();
+  const setDraft = useChatDraftStore((s) => s.setDraft);
   const editingMessageRef = useRef<WithId<Message> | null>(null);
   const forkingMessageRef = useRef<WithId<Message> | null>(null);
 
@@ -58,7 +58,7 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
     if (editingMessageRef.current || forkingMessageRef.current) {
       editingMessageRef.current = null;
       forkingMessageRef.current = null;
-      inputCtlr.setValue('');
+      setDraft('');
     }
   }, [selectedConversation, selectedGpt]);
 
@@ -66,6 +66,7 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
 
   async function ondAsk() {
     try {
+      const prompt = useChatDraftStore.getState().draft;
       const provider = getModelProvider(selectedModel);
       const streamCompletion = streamAdapters[provider];
       // Antes de borrar mensajes en modo edición, para no perderlos si falta la key
@@ -95,7 +96,7 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
       const stream = streamCompletion({
         model: selectedModel,
         context,
-        prompt: inputCtlr.value,
+        prompt,
         signal,
         effort: modelSupportsEffort(selectedModel)
           ? { openai: openAiEffort, gemini: geminiEffort }
@@ -122,12 +123,12 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
 
       // Si llegamos aquí ya terminó y respondió
       setCompletionCtrl(undefined);
-      const { id, gpt_base } = await getConversationInfo(isNewChat, forkingMsg);
+      const { id, gpt_base } = await getConversationInfo(isNewChat, prompt, forkingMsg);
 
       const answerDate = new Date().toISOString();
 
       const question: Message = {
-        content: inputCtlr.value!,
+        content: prompt,
         gpt: gpt_base!,
         context: ctxCheck,
         model: selectedModel,
@@ -180,23 +181,23 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
   function onEditQuestion(message: WithId<Message>) {
     forkingMessageRef.current = null;
     editingMessageRef.current = message;
-    inputCtlr.setValue(message.content);
+    setDraft(message.content);
   }
 
   function cancelEdit() {
     editingMessageRef.current = null;
-    inputCtlr.setValue('');
+    setDraft('');
   }
 
   function onForkQuestion(message: WithId<Message>) {
     editingMessageRef.current = null;
     forkingMessageRef.current = message;
-    inputCtlr.setValue(message.content);
+    setDraft(message.content);
   }
 
   function cancelFork() {
     forkingMessageRef.current = null;
-    inputCtlr.setValue('');
+    setDraft('');
   }
   // -----------------------UTILS
 
@@ -234,11 +235,15 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
     return questionDate;
   }
 
-  async function getConversationInfo(isNewChat: boolean, forkingMsg?: WithId<Message> | null) {
+  async function getConversationInfo(
+    isNewChat: boolean,
+    prompt: string,
+    forkingMsg?: WithId<Message> | null,
+  ) {
     if (isNewChat) {
       const sourceName = Conversations.find((e) => e.id === selectedConversation)?.name;
       const newConversation = await createUserChat({
-        name: forkingMsg ? `Fork · ${sourceName ?? inputCtlr.value}` : inputCtlr.value!,
+        name: forkingMsg ? `Fork · ${sourceName ?? prompt}` : prompt,
         gpt_base: forkingMsg?.gpt ?? selectedGpt!,
       });
       if (!newConversation) throw new Error('Create a conversation was not possible');
@@ -249,7 +254,7 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
   }
 
   async function postSuccessQuestion(isNewChat: boolean, conversationId: string) {
-    inputCtlr.setValue('');
+    setDraft('');
     if (isNewChat) {
       await populateConversations();
       onClickConversation(conversationId);
@@ -311,7 +316,6 @@ export function useAiCtlr({ reloadChatMsgs }: Props) {
     forkingMessageRef,
     onForkQuestion,
     cancelFork,
-    inputCtlr,
     aiAnswer,
     ctxCtlr: {
       value: ctxCheck,

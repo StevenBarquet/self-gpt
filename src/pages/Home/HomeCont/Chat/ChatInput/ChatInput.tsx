@@ -2,7 +2,6 @@
 import { Button, ConfigProvider, Slider, Switch, type ThemeConfig } from 'antd';
 import type { KeyboardEvent, ReactElement, RefObject } from 'react';
 import type { Message } from 'src/database/Messages/definitions';
-import type { useInput } from 'src/utils/hooks/useInput';
 import type { WithId } from 'src/utils/functions/typesUtils';
 // ---Components
 import { Icon } from '@iconify/react';
@@ -18,6 +17,7 @@ import {
 } from 'src/SUPPORTED_MODELS';
 import { useAppInfoStore } from 'src/store/appInfo';
 import { useAppLogicStore } from 'src/store/appLogic';
+import { useChatDraftStore } from 'src/store/chatDraft';
 import { usePreferencesStore } from 'src/store/preferences';
 // ---Styles
 import style from './ChatInput.module.scss';
@@ -39,7 +39,7 @@ const INPUT_THEME: ThemeConfig = {
   },
 };
 
-interface Props extends ReturnType<typeof useInput> {
+interface Props {
   chatLoading?: boolean;
   sdkLoading?: boolean;
   stopGeneration: () => void;
@@ -56,8 +56,6 @@ interface Props extends ReturnType<typeof useInput> {
 }
 
 export function ChatInput({
-  onChange,
-  value,
   chatLoading,
   sdkLoading,
   stopGeneration,
@@ -76,6 +74,8 @@ export function ChatInput({
   const isGemini = getModelProvider(selectedModel) === 'gemini';
   const supportsEffort = modelSupportsEffort(selectedModel);
   const fullIsLoading = chatLoading || sdkLoading;
+  const value = useChatDraftStore((s) => s.draft);
+  const setDraft = useChatDraftStore((s) => s.setDraft);
   const isEditing = !!editingMessageRef.current;
   const isForking = !!forkingMessageRef.current;
   const canSend = !!value?.length;
@@ -123,7 +123,7 @@ export function ChatInput({
           <textarea
             className="textarea"
             value={value}
-            onChange={onChange as any}
+            onChange={(e) => setDraft(e.target.value)}
             placeholder="Ask me anything..."
             onKeyDown={onKeyPress}
             rows={1}
